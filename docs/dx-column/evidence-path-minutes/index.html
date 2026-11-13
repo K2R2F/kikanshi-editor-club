@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="会議要約の工程分解と実行履歴の評価から、AI議事録の根拠を確認できる仕組みを考えます。">
+  <title>議事録を「証拠を運ぶ仕事」として設計する｜DXコラム</title>
+  <link rel="stylesheet" href="../../shared/style.css">
+</head>
+<body>
+  <header class="site-header">
+    <a class="brand" href="../../">機関紙編集者クラブ</a>
+    <span class="series-name">DXコラム</span>
+  </header>
+  <main>
+    <div class="container narrow">
+      <nav class="breadcrumbs" aria-label="パンくずリスト"><a href="../../">公開資料</a><span>/</span><a href="../">DXコラム</a><span>/</span><span aria-current="page">議事録を「証拠を運ぶ仕事」として設計する</span></nav>
+      <header class="column-header">
+        <p class="eyebrow">DX COLUMN</p>
+        <h1>議事録を「証拠を運ぶ仕事」として設計する</h1>
+      </header>
+      <nav class="column-toc" aria-label="記事の目次">
+        <p>この記事の内容</p>
+        <ol>
+          <li><a href="#single-pass">一度にまとめさせると、どこで間違えたか分からない</a></li>
+          <li><a href="#trace">完成文だけを見る検証には、見えないものがある</a></li>
+          <li><a href="#records">議事録に持たせるのは、長い思考過程ではない</a></li>
+          <li><a href="#agents">AIを増やせば、安全になるわけではない</a></li>
+          <li><a href="#quality">議事録の品質は、誤りをさかのぼれる距離で決まる</a></li>
+          <li><a href="#notes">本稿を読む際の留意事項</a></li>
+          <li><a href="#references">参考資料</a></li>
+        </ol>
+      </nav>
+      <article class="column-article">
+        <p>生成AIに会議の文字起こしを渡せば、読みやすい議事録はかなり簡単に作れるようになりました。ところが、文章が自然であるほど、見落としは見つけにくくなります。重要な反対意見を拾い損ねても、提案を決定事項として書き換えても、完成文だけを読めば筋が通って見えるからです。</p>
+        <p>これまでのDXコラムでは、AIに「知識」だけでなく<a href="../ai-constraints/">業務上の制約を渡すこと</a>、そして入力・処理過程・出力を分けて<a href="../silent-failures/">「静かな失敗」を点検すること</a>を取り上げました。今回は、処理過程の何を残し、どのように評価すればよいのかを、会議要約とAIエージェント評価に関する二つの研究から考えます。</p>
+        <p>結論を先に言えば、議事録を一つの文章として作らせるだけでは足りません。何を探すかを決め、根拠を選び、文章にし、選び方と書き方を点検する。議事録を「文章を作る仕事」から「証拠を運ぶ仕事」へ捉え直す必要があります。</p>
+
+        <section id="single-pass" aria-labelledby="single-pass-title">
+          <h2 id="single-pass-title">一度にまとめさせると、どこで間違えたか分からない</h2>
+          <p>2026年11月6日に公表された「ReSUM」は、長い会議記録から特定の問いに答える要約を作る工程を、四つの役割に分けています。</p>
+          <div class="table-scroll" role="region" aria-label="ReSUMが分ける四つの役割" tabindex="0">
+            <table>
+              <thead><tr><th>役割</th><th>仕事</th><th>残すもの</th></tr></thead>
+              <tbody>
+                <tr><td>Planner</td><td>問いを分解し、探す論点や範囲を決める</td><td>調査計画、確認項目</td></tr>
+                <tr><td>Retriever</td><td>Transcriptから関係する発言を選ぶ</td><td>発言範囲、Turn ID、選定理由</td></tr>
+                <tr><td>Summarizer</td><td>選ばれた発言だけを根拠に要約する</td><td>根拠に対応した要約案</td></tr>
+                <tr><td>Critique</td><td>計画、根拠、要約の不足や不整合を調べる</td><td>指摘、修正理由、合否</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p>研究の特徴は、四つのAIを並べたことだけではありません。文章になる前の「計画」と「根拠の選択」を、点検できる中間成果物にしたことです。</p>
+          <p>論文中の事例では、最初の計画が存在しない発言範囲を指定したため、必要な内容を取得できず、不完全な要約になりました。Critiqueは文章表現を直すのではなく、原因が計画段階にあると指摘します。次の試行では、実在する発言範囲へ計画を直し、根拠を取り直してから要約を作り直しました。</p>
+          <p>ここで重要なのは、誤りを「要約AIの文章力不足」と一括りにしなかったことです。計画の誤り、根拠の取り漏れ、文章化の欠落、検証の見逃しを分ければ、やり直す場所を特定できます。</p>
+        </section>
+
+        <section id="trace" aria-labelledby="trace-title">
+          <h2 id="trace-title">完成文だけを見る検証には、見えないものがある</h2>
+          <p>もう一つの研究は、企業向け分析AIを対象に、三つの評価方法を比較しています。①実行履歴全体を見るAI評価、②最終回答を中心に見るAI評価、③文字列や規則による機械的な評価です。</p>
+          <p>72件の既知のテストでは、実行履歴を見る評価がF1値0.896で、精度と再現率の最も良いバランスを示しました。特に、正しいツールを使ったかという失敗の検出率は89％で、最終回答中心の評価は11％でした。根拠に従っているかの判定でも、実行履歴を見る方法の誤警報率は0％、最終回答中心では52％でした。</p>
+          <p>差を生んだのは、評価AIの賢さだけではありません。評価するときに何を見られたかです。</p>
+          <p>最終回答に「データがありません」と書かれていても、本当にデータがなかったのか、誤った検索や計算でゼロ件になったのかは、文章だけでは区別できません。同研究では、対象のデータベースで使えない書き方を含むSQLがエラーを出さず空の結果を返し、AIがそのまま「データなし」と報告する事例も見つかりました。見た目は穏当でも、処理の通り道は間違っています。</p>
+          <p>これは議事録でも同じです。「この件は継続協議となった」という一文だけを見ても、実際にその確認があったのか、結論が見つからなかったためAIが無難な表現を選んだのかは分かりません。発言範囲、分類結果、修正履歴まで見て、初めて判断できます。</p>
+        </section>
+
+        <section id="records" aria-labelledby="records-title">
+          <h2 id="records-title">議事録に持たせるのは、長い思考過程ではない</h2>
+          <p>処理過程を残すというと、AIの内部思考をすべて保存することのように聞こえるかもしれません。しかし、実務で必要なのは長大な独り言ではなく、人が検証できる構造化された記録です。</p>
+          <p>たとえば、議事録作成を次のように分けられます。</p>
+          <div class="table-scroll" role="region" aria-label="議事録作成の各工程で残す記録" tabindex="0">
+            <table>
+              <thead><tr><th>工程</th><th>確認できる形で残すもの</th><th>見つけたい失敗</th></tr></thead>
+              <tbody>
+                <tr><td>Transcript</td><td>音声時刻、話者、未処理区間</td><td>音声の欠落、話者の取り違え</td></tr>
+                <tr><td>Scene</td><td>時間範囲、議題、会話の段階</td><td>議題の混在、場面の切り違え</td></tr>
+                <tr><td>Meaning Unit</td><td>内容の種類、根拠発言、確実性</td><td>提案と決定の混同、反対意見の脱落</td></tr>
+                <tr><td>議事録</td><td>各記載に対応する根拠ID</td><td>根拠のない統合、担当者・期限の推定</td></tr>
+                <tr><td>検証記録</td><td>指摘、修正前後、承認状態</td><td>誤修正、検証AIの見逃し</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p>本文を読む人に、これらをすべて表示する必要はありません。議事録は読みやすく整えつつ、確認する人は各記載から元の発言や資料へ戻れるようにする。いわば、表には簡潔な文書、裏には根拠の通り道を持たせます。</p>
+          <p>この考え方は、「決定事項だけ抽出して」「担当者と期限を一覧にして」といった問いにも有効です。先に必要な項目を計画し、該当発言を集め、不明な項目は不明のまま残し、その後に一覧へ整える。完成文から逆算して根拠らしい発言を探すのではなく、根拠から完成文へ進む順序にします。</p>
+        </section>
+
+        <section id="agents" aria-labelledby="agents-title">
+          <h2 id="agents-title">AIを増やせば、安全になるわけではない</h2>
+          <p>ReSUMでは、PlannerとCritiqueに比較的高性能なモデルを使い、RetrieverとSummarizerには小規模なモデルも組み合わせています。評価では、単純な一回生成や一般的なRAGより良い結果が報告されました。一方、研究自身も、複数の処理を繰り返すため計算量が増えること、Critiqueが微妙な意味の不整合や利用者固有の希望を見逃し得ることを限界に挙げています。</p>
+          <p>また、実行履歴を見る評価にも揺らぎがあります。もう一つの研究では、AIによる評価は一件ごとの自動合否を任せるほど安定しておらず、多数の事例から失敗傾向を発見し、改善案を比べる用途に向くと整理されています。</p>
+          <p>したがって、実務でそのまま四つのAIを用意する必要はありません。短い打合せなら、一つのAIに段階を分けて出力させ、人が確認してもよいでしょう。重要なのはAIの数ではなく、役割と成果物を分けることです。</p>
+          <ul>
+            <li>根拠の件数や音声範囲は、機械的に照合する</li>
+            <li>決定・合意・提案の分類は、根拠付きでAIに点検させる</li>
+            <li>重要な決定、担当者、期限は、人が原発言へ戻る</li>
+            <li>「合格／不合格」だけでなく、「要確認」「根拠不足」を残す</li>
+            <li>同じ確認用事例を使い、Skillやモデルを更新した前後で比べる</li>
+          </ul>
+        </section>
+
+        <section id="quality" aria-labelledby="quality-title">
+          <h2 id="quality-title">議事録の品質は、誤りをさかのぼれる距離で決まる</h2>
+          <p>完成した議事録を読んで違和感を探すだけでは、もっともらしい誤りを見逃します。かといって、すべての工程を人がやり直せば、AIを使う意味がありません。</p>
+          <p>必要なのは、問題が見つかったときに、文章から根拠へ、根拠から選定理由へ、選定理由から元のTranscriptへと、短い距離で戻れることです。AIが作った文章に「正しさ」を宣言させるのではなく、人が正しさを確かめられる道を残すのです。</p>
+          <p>前回までのコラムでは、AIに守るべき境界を渡し、その境界を通ったか点検する必要性を述べました。次に必要なのは、その点検を後付けの校正ではなく、議事録を作る工程そのものへ組み込むことです。</p>
+          <p>議事録は、会議を上手に要約した文章ではありません。発言から記録へ、根拠を落とさずに運んだ結果です。その通り道まで設計して初めて、AIによる議事録作成は、便利な文章生成から信頼できる業務へ近づくのではないでしょうか。</p>
+        </section>
+
+        <section id="notes" aria-labelledby="notes-title">
+          <h2 id="notes-title">本稿を読む際の留意事項</h2>
+          <ul>
+            <li>ReSUMはQMSumなどの研究用データセットを使った、特定の問いに答える会議要約の研究です。自治体や労働組合の正式な議事録を直接評価したものではありません。</li>
+            <li>企業向けAIエージェントの評価研究は、二つの分析AIと、SQL・ツール実行を含む業務を対象としています。議事録への適用は、実行履歴を見る評価の考え方から導いた実務上の提案です。</li>
+            <li>複数エージェント化や反復処理は、精度向上の可能性と同時に、費用、処理時間、接続点、失敗箇所を増やします。会議の重要度と誤記の影響に応じて工程を選ぶ必要があります。</li>
+            <li>実行履歴には、会議音声、発言者、資料、検索内容などの機微情報が含まれます。保存範囲、閲覧権限、保存期間、削除方法を先に定める必要があります。</li>
+            <li>AIによるCritiqueや評価は、独立した保証ではありません。実際の業務データで検出力と誤警報を測り、重要事項には人の承認を残す必要があります。</li>
+            <li>本稿で参照した二つの研究は、2026年11月13日時点の公開内容に基づきます。ReSUMはプレプリントであり、今後の査読や改訂で数値・結論が変わる可能性があります。</li>
+          </ul>
+        </section>
+
+        <section id="references" class="references" aria-labelledby="references-title">
+          <h2 id="references-title">参考資料</h2>
+          <ul>
+            <li>Sonali, Deeksha Varshney, Asif Ekbal「<a href="https://arxiv.org/abs/2611.09349">ReSUM: Reasoning-Driven Multi-Agent Framework for Query-Focused Summarization</a>」（2026年11月6日）</li>
+            <li>Howard Zhangほか「<a href="https://arxiv.org/abs/2611.14493">Comparative Analysis of Agent Evaluation Frameworks: Stability, Detection, and Discovery in Enterprise Analytics Agents</a>」（2026年11月10日、KDD AgenticAI 2026）</li>
+            <li>機関紙編集者クラブ「<a href="../ai-constraints/">AIには「知識」だけでなく「業務上の制約」を渡す</a>」</li>
+            <li>機関紙編集者クラブ「<a href="../silent-failures/">AIの「静かな失敗」を見逃さない</a>」</li>
+          </ul>
+          <p class="source-note">※2026年11月13日時点で確認した情報に基づきます。</p>
+        </section>
+      </article>
+    </div>
+  </main>
+  <footer class="site-footer"><p><a href="../../">機関紙編集者クラブ 公開資料</a></p><p>DXコラム</p></footer>
+</body>
+</html>
