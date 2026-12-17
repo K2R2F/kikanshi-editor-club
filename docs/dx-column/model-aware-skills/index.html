@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="高性能AIへの過剰な手順の影響と、軽量モデルへのSkillの再利用を踏まえ、モデルに応じて業務の教え方を変える方法を考えます。">
+  <title>AIへの手順書は、増やせばよいわけではない｜DXコラム</title>
+  <link rel="stylesheet" href="../../shared/style.css">
+</head>
+<body>
+  <header class="site-header">
+    <a class="brand" href="../../">機関紙編集者クラブ</a>
+    <span class="series-name">DXコラム</span>
+  </header>
+  <main>
+    <div class="container narrow">
+      <nav class="breadcrumbs" aria-label="パンくずリスト"><a href="../../">公開資料</a><span>/</span><a href="../">DXコラム</a><span>/</span><span aria-current="page">AIへの手順書は、増やせばよいわけではない</span></nav>
+      <header class="column-header">
+        <p class="eyebrow">DX COLUMN</p>
+        <h1>AIへの手順書は、増やせばよいわけではない</h1>
+        <p class="caption">モデルに合わせて、仕事の教え方を変える｜2026年12月17日公開</p>
+      </header>
+      <nav class="column-toc" aria-label="記事の目次">
+        <p>この記事の内容</p>
+        <ol>
+          <li><a href="#overhead">昨日の工夫が、今日の足かせになる</a></li>
+          <li><a href="#reuse">繰り返す仕事は、先に手順を組み立てておく</a></li>
+          <li><a href="#adaptation">うまくいった修正を、すぐに共通ルールにしない</a></li>
+          <li><a href="#evidence">根拠の記録と検証の深さを区別する</a></li>
+          <li><a href="#experiment">四つの組み合わせで試してみる</a></li>
+          <li><a href="#notes">本稿を読む際の留意事項</a></li>
+          <li><a href="#references">参考資料</a></li>
+        </ol>
+      </nav>
+      <article class="column-article">
+        <p>AIの出力が思うようにならないと、つい指示を付け足したくなります。確認工程を増やしたり、複数のAIに役割を分担させたりして、少しずつ仕事を教えていく。この積み重ねによって、安定して使える仕組みを作ることができます。</p>
+        <p>しかし、AIの性能が変わっても、その手順書を使い続けてよいのでしょうか。2026年12月11日のAI実務リサーチで取り上げた四つの資料は、この疑問を考える手がかりになります。</p>
+        <p>これまでのコラムでは、AIに<a href="../ai-constraints/">業務上の制約を渡す</a>こと、<a href="../silent-failures/">「静かな失敗」を見逃さない</a>こと、そして<a href="../evidence-path-minutes/">議事録の根拠の通り道を設計する</a>ことを考えてきました。今回は、その仕組みを使い続ける際に、モデルと手順の関係をどう見直すかがテーマです。</p>
+
+        <section id="overhead" aria-labelledby="overhead-title">
+          <h2 id="overhead-title">昨日の工夫が、今日の足かせになる</h2>
+          <p>2026年12月8日、AnthropicのLance Martin氏は「Unhobbling agent harnesses」で、高性能モデルに対して過去のモデル向けに加えた指示や処理工程が、かえって余分な仕事を生んでいると報告しました。</p>
+          <p>Claude Opus 5.5を用いた簡易的な顧客サポート業務の実験では、返金などの処理後に再度注文情報を検索する指示を加えると、成績が変わらないまま費用が約23％増えました。また、すべてのツール呼び出しを別のAIに審査させる構成では、正確性を改善せずに費用が約89％増えています。</p>
+          <p>これは、確認そのものが不要だという話ではありません。以前のモデルでは不足していた能力を補うための手順が、新しいモデルでは重複した作業になる場合があるということです。同記事は、明確な完了条件を使った成果物の検証を残し、工程の追加や削除の前後で成績と費用を比較することを勧めています。</p>
+          <p>ここで、手順書に書く内容を三つに分けてみます。</p>
+          <div class="table-scroll" role="region" aria-label="業務の条件、作業手順、検証方法の区別" tabindex="0">
+            <table>
+              <thead><tr><th scope="col">区分</th><th scope="col">会議記録での例</th><th scope="col">見直し方</th></tr></thead>
+              <tbody>
+                <tr><td>業務上の条件</td><td>提案を決定に読み替えない。根拠なしに担当者を確定しない。</td><td>モデルにかかわらず守る。変更には業務上の理由が必要。</td></tr>
+                <tr><td>作業手順</td><td>発言を分割する長さ、調べる順番、別のAIに任せる範囲。</td><td>モデルの得意・不得意に応じて調整する。</td></tr>
+                <tr><td>検証方法</td><td>入力範囲・根拠ID・出力件数を照合し、重要な判断は原資料と突き合わせる。</td><td>確認すべき項目を失わず、重複する検査を減らせるか試す。</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p>高性能AIに任せる仕事を広げることと、職場が求める条件を緩めることは、別の問題なのです。</p>
+        </section>
+
+        <section id="reuse" aria-labelledby="reuse-title">
+          <h2 id="reuse-title">繰り返す仕事は、先に手順を組み立てておく</h2>
+          <p>一方、2026年12月4日付の北京大学の研究「Rethinking Agent Skill Orchestration」は、Skillsの組み合わせを毎回AIに考えさせなくてもよいのではないかと問いかけています。</p>
+          <p>提案されたSkillRSIは、過去の成功・失敗の記録から、仕事の種類ごとに再利用可能な手順を組み立てます。共通の処理を残し、対象によって変わる部分を差し替え欄にします。実行時は適した手順を選び、必要な項目を埋めて仕事を進めます。</p>
+          <p>興味深いのは、高性能なDeepSeek-V3.2が組み立てた手順を、そのまま小規模なQwen3-8Bに渡した実験です。Qwen3-8B自身が組み立てた手順を使う場合と比べ、六つの評価設定のうち五つで成績が向上し、平均で3.4ポイント改善しました。</p>
+          <p>職場でいえば、よく行う文書の整理や資料からの項目抽出について、最初の手順設計や改善に高性能AIを使い、日常の処理を軽量モデルに任せるという発想です。仕事の組み立てを毎回考え直させる必要がなければ、その分の処理も省ける可能性があります。</p>
+          <p>これは、高性能モデルと軽量モデルの能力差がなくなることを示した研究ではありません。何度も繰り返す仕事では、モデル自身に任せる判断の一部を、再利用できる手順に移せる可能性があるということです。</p>
+        </section>
+
+        <section id="adaptation" aria-labelledby="adaptation-title">
+          <h2 id="adaptation-title">うまくいった修正を、すぐに共通ルールにしない</h2>
+          <p>では、失敗するたびにSkillを直せば、使うほど賢い仕組みになるのでしょうか。</p>
+          <p>2026年12月6日付の研究「B-Skill」は、あるモデルの実行履歴と、Skillを変更した前後の成績を材料に、Skillを改訂する方法を提案しました。ただし、付録Jでは元の課題での改善が、別の課題にも通用するとは限らないことを示しています。対象とした120件の改訂を別課題で評価すると、84件は平均成績が上がり、24件は変わらず、12件は悪化しました。</p>
+          <p>たとえば、ある会議の議事録で特定の発言者名が誤っていたとします。その会議にだけ必要な訂正を、全会議共通のSkillに書き込むと、次の会議では誤った話者を割り当てかねません。個別案件に固有の情報と、別の案件にも通用する判断基準を分ける必要があります。</p>
+          <p>失敗事例から得た教訓は、まず候補ルールとして保存する。修正に使った事例に加え、別の事例で確認し、改善された点と悪化した点を比べてから正式な手順に取り込む。このような運用が考えられます。一つのモデルでうまく働いたSkillも、別のモデルに切り替える際には、同じ評価をやり直すことが大切です。</p>
+        </section>
+
+        <section id="evidence" aria-labelledby="evidence-title">
+          <h2 id="evidence-title">根拠の記録と検証の深さを区別する</h2>
+          <p>2026年12月1日に公表されたGoogle DeepMindなどの技術報告「Accurate Scientific Dataset Curation with Gemini」では、科学論文の記述や表などをデータ化する作業を、12の評価用データセット、計1,036論文を使って調べています。</p>
+          <p>実務で参考になるのは、取り出した値と原文を対にして、元のPDFなどと機械的に照合し、表の各セルから根拠の位置に戻れるようにする設計です。出力を作るAIに「確認済み」と書かせるだけでなく、実際にどこまで原資料と対応しているかを確認できます。</p>
+          <p>ただし、詳細な位置情報の照合には費用がかかります。この仕組みでも、文書10件・100ページ以下という条件を満たす小規模な対話型処理では詳細検証を自動で行い、大量処理では通常、ページ単位の根拠を記録し、希望に応じて最後に詳細検証を実施します。</p>
+          <p>制度比較表を作る仕事なら、資料のURLだけでなく、支給率や日数などの各項目について、根拠条文、対象者、適用時点、確認状態を持たせることが考えられます。元資料を取得できていない状態、ページを特定できた状態、該当箇所を照合できた状態、内容の適用関係まで人が点検した状態は、それぞれ異なります。</p>
+          <p>すべてを一律に「確認済み」と扱わず、重要度に応じて検証の深さを選び、未確認の項目を残す。根拠を機械的に照合できても、条文の解釈や別の条文・附則との関係まで正しいとは限らないことにも注意が必要です。</p>
+        </section>
+
+        <section id="experiment" aria-labelledby="experiment-title">
+          <h2 id="experiment-title">四つの組み合わせで試してみる</h2>
+          <p>次に試したいのは、モデルごとに違う手順書をいきなり作るのではなく、同じ仕事を次の四つの条件で実行することです。対象には、会議記録の項目抽出など、正解を人が確認できる反復作業が向いています。</p>
+          <div class="table-scroll" role="region" aria-label="モデルと手順の組み合わせによる比較案" tabindex="0">
+            <table>
+              <thead><tr><th scope="col">モデル</th><th scope="col">短い業務仕様のみ</th><th scope="col">業務仕様＋詳細なSkill</th></tr></thead>
+              <tbody>
+                <tr><th scope="row">高性能モデル</th><td>A：解き方はモデルに委ねる</td><td>B：詳細な手順も渡す</td></tr>
+                <tr><th scope="row">軽量モデル</th><td>C：解き方はモデルに委ねる</td><td>D：Bと同じ詳細な手順を渡す</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p>四つとも同じ原資料、業務上の条件、出力形式、合格条件、利用可能なツール、検証方法を用意します。詳細な手順の有無とモデルの差を分けて見るためです。入力が欠けている例や、結論が未確定の例も含め、別案件で繰り返し試します。</p>
+          <ul>
+            <li>正確性：誤った数値、誤った分類、根拠のない記述がないか</li>
+            <li>網羅性：必要な情報や反対意見、留保条件が落ちていないか</li>
+            <li>引き継ぎ：根拠不足や未確認の状態を勝手に確定していないか</li>
+            <li>再現性：同じ条件で複数回実行した結果が安定しているか</li>
+            <li>負担：処理費用、処理時間、人の確認・修正時間を合計してどうか</li>
+          </ul>
+          <p>AとBを比べれば、高性能モデルにその手順が必要なのかを考えられます。CとDの比較では、軽量モデルを手順でどこまで支えられるのかを確認できます。必要に応じてDの手順をモデル向けに調整し、再び別案件で試す。誤記の影響が大きい項目で合格条件を満たせない場合には、高性能モデルや人による確認へ戻します。</p>
+          <p>AIの進歩に合わせて手順を減らせる仕事がある一方、手順を蓄積することで軽量モデルにも任せられる仕事が増えるかもしれません。どちらも、実際の課題で確かめるべき仮説です。</p>
+          <p>守るべき業務上の条件と検証の基準は共通の資産として残し、仕事の進め方はモデルに合わせて調整する。AIを替えるたびに仕事の仕組みを一から作り直さずに済むように、こうした違いを意識してSkillを設計してみたいと思います。</p>
+        </section>
+
+        <section id="notes" aria-labelledby="notes-title">
+          <h2 id="notes-title">本稿を読む際の留意事項</h2>
+          <ul>
+            <li>Anthropicの記事は提供企業による簡易的な顧客サポート業務の実験を含む技術的な解説です。数値は実験条件に固有であり、すべてのモデル、業務、確認工程に一般化できません。</li>
+            <li>SkillRSIとB-Skillは研究用の評価環境での結果です。議事録作成や制度比較で、軽量モデルが高性能モデルの代わりになることを直接検証したものではありません。B-Skillの改訂失敗要因の分析は関連性の観察であり、因果関係を証明するものではありません。</li>
+            <li>Googleの技術報告は科学データの抽出を対象としており、原文照合だけで、意味の正しさや制度の適用関係、取得漏れがないことを保証するものではありません。大量処理での根拠記録と詳細検証の違いにも留意が必要です。</li>
+            <li>研究上の「検証済みの手順」やAIによる確認結果は、組織としての承認とは異なります。承認権限や公開範囲は別に定め、重要な判断を自動的に承認済みへ変更しないようにします。</li>
+            <li>ここで示した四つの比較は実務向けの試験案であり、実験結果ではありません。モデル、Skill、検証コード、入力資料の版や条件を記録し、機密情報の扱いにも注意して実施する必要があります。</li>
+          </ul>
+        </section>
+
+        <section id="references" class="references" aria-labelledby="references-title">
+          <h2 id="references-title">参考資料</h2>
+          <ol>
+            <li>Lance Martin（Anthropic）「<a href="https://claude.dev/blog/unhobbling-agent-harnesses/">Unhobbling agent harnesses</a>」（2026年12月8日）。図2・3、Adding and removing structure。</li>
+            <li>Jiayang Yu、Jialun Zhong、Lei Zou（北京大学）「<a href="https://arxiv.org/abs/2612.07398">Rethinking Agent Skill Orchestration: Do we Need to Compile Skills Before Each Execution?</a>」（2026年12月4日、arXiv v1）。第4.2節・第5.4節。</li>
+            <li>Xinyi Wangほか（復旦大学・華東師範大学）「<a href="https://arxiv.org/abs/2612.09352">B-Skill: Training an LLM to Generate Agent Skills Through Bayesian Updating</a>」（2026年12月6日、arXiv v1）。図1・付録J、表12・13。</li>
+            <li>Lindsay Willmoreほか（Google DeepMindほか）「<a href="https://storage.googleapis.com/deepmind-media/papers/google_deepmind_science_accurate_scientific_dataset_curation_with_gemini.pdf">Accurate Scientific Dataset Curation with Gemini</a>」（2026年12月1日、技術報告PDF）。第2.1節・図2・表1。</li>
+          </ol>
+          <p class="source-note">※2026年12月11日のAI実務リサーチをもとに、12月17日に原典を再確認して構成しました。研究結果と、本稿で提案した実務への応用・試験案を区別しています。arXiv掲載の論文は、今後の改訂や査読・追試によって内容や評価が変わる可能性があります。</p>
+        </section>
+      </article>
+    </div>
+  </main>
+  <footer class="site-footer"><p><a href="../../">機関紙編集者クラブ 公開資料</a></p><p>DXコラム</p></footer>
+</body>
+</html>
